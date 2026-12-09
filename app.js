@@ -14,7 +14,7 @@
   new IntersectionObserver(es => es.forEach(e => { bookVisible = e.isIntersecting; onScroll(); }), { threshold: 0.05 }).observe(book);
 
   /* revelação */
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-vis'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('is-vis'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: [0, 1] });
   d.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
   /* rota da Guarda: linha desenhada pela rolagem */
@@ -31,6 +31,7 @@
       ticking = false;
       const y = scrollY, vh = innerHeight;
       top.classList.toggle('is-solid', y > 30);
+      d.querySelectorAll('.reveal:not(.is-vis)').forEach(el => { if (el.getBoundingClientRect().top < vh * 0.95) { el.classList.add('is-vis'); io.unobserve(el); } });
       if (dock) dock.classList.toggle('is-on', y > vh * 0.7 && !bookVisible);
       if (!reduce && drift && y < vh * 1.2) drift.style.setProperty('--dy', (y * -0.12).toFixed(1) + 'px');
       if (route && path) {
